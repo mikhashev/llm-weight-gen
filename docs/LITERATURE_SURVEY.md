@@ -14,6 +14,20 @@ Verified references collected for the **llm-weight-gen** ("MusicGen / Suno for W
 | **SANE** (*Towards Scalable and Versatile Weight Space Learning*) | ICML 2024 | https://arxiv.org/abs/2406.09997 | Sequential Autoencoder treating weight slices/layers as tokens | Scalable weight tokenization without giant monolithic autoencoders. |
 | **D2NWG** (*Diffusion-Based Neural Network Weights Generation*) | Feb 2024 | https://arxiv.org/abs/2402.18153 | Dataset-conditioned diffusion generating neural weights | Early task-conditioned weight diffusion baseline. |
 | **HyperDiffusion** (*Generating Implicit Neural Fields with Weight-Space Diffusion*) | ICCV 2023 | https://arxiv.org/abs/2303.17015 | Transformer diffusion directly on MLP/INR weights | Demonstrates weight-space diffusion on fixed-layout MLPs. |
+| **LoRA Diffusion** | Dec 2024 | https://arxiv.org/abs/2412.02352 | SVD canonicalization + VAE latent + diffusion over ~64k SD LoRAs | Direct blueprint for Stage 0/1 visual style LoRA generation. |
+| **Position: Weight Space as First-Class Modality** | ICML 2026 | https://arxiv.org/abs/2605.18632 | Five-stage generative weight pipeline | Adapters & conditional generation work today; full large checkpoints remain open. |
+| **LoRA Generation Benchmark** | Dec 2026 | https://arxiv.org/abs/2612.32552 | Cross-task LoRA generation evaluation | Matches SFT on seen tasks, weak on unseen tasks across all methods -> mandates held-out task splits. |
+| **Weight Oracles / WeightCode / Weight Space Reasoning** | Oct-Dec 2026 | https://arxiv.org/abs/2610.07334 / https://arxiv.org/abs/2611.25476 / https://arxiv.org/abs/2612.13259 | Compact layer statistics & network embeddings for LLM weight reasoning | Supports compact weight embedders rather than raw flattened weights. |
+
+## 2. Analog Channel, JSCC & Weight Compression Baselines
+
+| Paper | Date | Link | Core Contribution |
+|---|---|---|---|
+| **AirNet** (*Over-the-Air Analog Weight Transmission*) | ISIT 2021 | https://arxiv.org/abs/2105.11166 | Direct analog mapping of weights trained under channel noise; beats separate compression+FEC on task accuracy (Track A control). |
+| **Deep JSCC** | 2018 | https://arxiv.org/abs/1809.01733 | Joint source-channel coding with graceful degradation under poor SNR. |
+| **Neural Weight Compression (NWC)** | Oct 2025 | https://arxiv.org/abs/2510.11234 | Learned neural codec for weights (4-6 bits/weight); insensitive to 1D chunk size (4/16/64). |
+| **DeepCABAC / ZipNN** | 2019 / Nov 2024 | https://arxiv.org/abs/1907.11900 / https://arxiv.org/abs/2411.05239 | Strong classical/entropy weight compression baselines (-33% lossless on ZipNN). |
+| **GHN / SupSup** | 2018 / 2020 | https://arxiv.org/abs/1810.05749 / https://arxiv.org/abs/2006.14769 | Graph hypernetworks & supermasks (up to 2500 tasks via binary masks over shared random weights). |
 
 ## 2. Public LoRA Corpora & Composition Benchmarks
 

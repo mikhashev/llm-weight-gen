@@ -11,10 +11,16 @@ Modern audio generation models (MusicGen, Suno, Stable Audio) do not model raw 4
 2. **Stage 2 — Conditional Prompt-to-Weights Generator:**
    - Input: natural-language task description + optional few-shot unlabeled prompts (combining *Text-to-LoRA* + *Drag-and-Drop LLMs*).
    - Backbone: discrete AR / MTP-3 over RVQ weight tokens (*IGPG*) or Recurrent Diffusion / Flow Matching (*RPG* / *DeepWeightFlow*) synthesizing full task-specific LoRAs in `< 1s` without backpropagation.
-3. **Stage 3 — Strict Anti-Memorization Evaluation (`arXiv:2506.07998`):**
-   - Strictly held-out unseen tasks & authors (`splits.json` separated by task family/lineage).
-   - Mandatory baselines: **(a)** base model (no LoRA), **(b)** nearest training LoRA by prompt embedding cosine (catches retrieval/memorization), **(c)** top-3 training LoRA average/interpolation, **(d)** standard LoRA SFT.
-   - **Win criterion:** generated LoRA beats base, nearest training neighbor, and top-3 interpolation on unseen held-out tasks.
+3. **Stage 3 — Strict Anti-Memorization Evaluation (`arXiv:2506.07998` & CC `#958`):**
+   - Strictly held-out unseen styles/tasks, authors, lineages, and `ΔW` near-duplicates (`splits.json` verified via `src/weightgen/manifest.py`).
+   - Mandatory baselines (all evaluated on identical seeds/prompts):
+     1. Base model (no LoRA)
+     2. Nearest training LoRA in **`ΔW = BA`** space (computed via exact trace distance without materializing `d_out x d_in`)
+     3. Nearest training LoRA by prompt/description embedding cosine
+     4. **Nearest training LoRA + Gaussian noise** (key killer baseline from `arXiv:2506.07998`)
+     5. Mean / interpolation of top-k training LoRAs
+     6. **Retraining ruler** (`R >= 3` independent oracle LoRAs trained on each held-out style/task to calibrate genuine solution-to-solution distance vs. memorization distance to train)
+   - **Win criterion:** generated LoRA beats base, nearest training neighbor (both by description and in `ΔW`), nearest neighbor + Gaussian noise, and top-k neighbor average on unseen held-out families, while matching the retraining ruler rather than collapsing to train.
 
 ## Parallel Track — Neural-to-Audio
 See [docs/CONCEPT_NEURAL_TO_AUDIO.md](docs/CONCEPT_NEURAL_TO_AUDIO.md) for the exact-delivery audio modem (`FileJack` / `ggwave`) and analog channel degradation (HPF, phase/group delay, clock drift, clipping, lossy codecs vs. INT4/INT8 quantization) tracks.
