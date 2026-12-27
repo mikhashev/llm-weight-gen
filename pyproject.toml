@@ -1,0 +1,27 @@
+[project]
+name = "llm-weight-gen"
+version = "0.1.0"
+description = "Generative modeling of neural network weights (canonical LoRA codecs, prompt-to-weights generation, and audio-channel weight experiments)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.3",
+    "safetensors>=0.4",
+    "huggingface_hub>=0.24",
+    "scipy>=1.13",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

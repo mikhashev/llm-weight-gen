@@ -1,0 +1,2293 @@
+{
+  "bases": {
+    "Qwen/Qwen2.5-0.5B-Instruct": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 38,
+      "has_safetensors": 66,
+      "has_datasets_tag": 42,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          83
+        ],
+        [
+          "mit",
+          8
+        ],
+        [
+          "unspecified",
+          5
+        ],
+        [
+          "other",
+          3
+        ],
+        [
+          "cc-by-nc-4.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "9mark9/fin-lora-news-qwen2.5-0.5b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "up_proj",
+            "k_proj",
+            "v_proj",
+            "down_proj",
+            "q_proj",
+            "gate_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "abdul1977ghaffar/karachi-bus-query-parser",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "k_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj",
+            "down_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "mavrii-dev/qwen2.5-0.5b-instruct-python-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "gate_proj",
+            "o_proj",
+            "v_proj",
+            "q_proj",
+            "k_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "9mark9/fin-lora-news-qwen2.5-0.5b-adv",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "v_proj",
+            "o_proj",
+            "k_proj",
+            "up_proj",
+            "down_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "MuzammilAhmad/banking77-qwen2.5-0.5b-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "k_proj",
+            "down_proj",
+            "q_proj",
+            "v_proj",
+            "o_proj",
+            "up_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-0.5b-tools-sft-v3",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "up_proj",
+            "gate_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "wuyanzu4692/task-13-Qwen-Qwen2.5-0.5B-Instruct",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-0.5b-tools-sft-v4",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "q_proj",
+            "k_proj",
+            "up_proj",
+            "o_proj",
+            "v_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "AEUPH/synthetic_Jailbreak_Defense_Doorpage_v13-model",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 16,
+          "target_modules": [
+            "down_proj",
+            "v_proj",
+            "k_proj",
+            "o_proj",
+            "up_proj",
+            "gate_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-0.5b-tools-sft-v5",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "down_proj",
+            "gate_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "amwangfan/privacy-gateway-v4-qwen2.5-0.5b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "up_proj",
+            "q_proj",
+            "o_proj",
+            "gate_proj",
+            "k_proj",
+            "v_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "Kishorekumar32/qwen2.5-0.5b-banking77-intent-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "gate_proj",
+            "v_proj",
+            "down_proj",
+            "k_proj",
+            "up_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "Xx-Vexento-xX/openhome-nova",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 16,
+          "target_modules": [
+            "v_proj",
+            "up_proj",
+            "q_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-0.5b-tools-sft-v6",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "q_proj",
+            "k_proj",
+            "gate_proj",
+            "o_proj",
+            "v_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-0.5b-tools-sft-v8",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "k_proj",
+            "v_proj",
+            "gate_proj",
+            "down_proj",
+            "o_proj",
+            "up_proj",
+            "q_proj"
+          ]
+        }
+      ]
+    },
+    "Qwen/Qwen2.5-1.5B-Instruct": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 36,
+      "has_safetensors": 67,
+      "has_datasets_tag": 35,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          74
+        ],
+        [
+          "unspecified",
+          17
+        ],
+        [
+          "other",
+          4
+        ],
+        [
+          "cc-by-nc-4.0",
+          2
+        ],
+        [
+          "mit",
+          2
+        ],
+        [
+          "cc-by-sa-4.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "SriSanthM/Qwen-1.5B-Tweet-Generations",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "NGARiAI/ngari-tool",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "down_proj",
+            "q_proj",
+            "o_proj",
+            "v_proj",
+            "gate_proj",
+            "k_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "NGARiAI/ngari-ft-distilled",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "o_proj",
+            "up_proj",
+            "v_proj",
+            "gate_proj",
+            "k_proj",
+            "q_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "Hupad2425/shil-finetuned",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "coddit64/librantial-quick-qwen2.5-1.5b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "q_proj",
+            "k_proj",
+            "gate_proj",
+            "up_proj",
+            "v_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "9mark9/fin-lora-news-qwen2.5-1.5b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "k_proj",
+            "v_proj",
+            "up_proj",
+            "gate_proj",
+            "q_proj",
+            "down_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "Poon1214/Qwen25_1_5B_MAIA_ToolCalling",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 16,
+          "target_modules": [
+            "k_proj",
+            "q_proj",
+            "o_proj",
+            "up_proj",
+            "down_proj",
+            "gate_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "9mark9/fin-lora-news-qwen2.5-1.5b-adv",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "v_proj",
+            "o_proj",
+            "k_proj",
+            "up_proj",
+            "down_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "AdityaBhoite/sql-sathi-qwen2.5-1.5b-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "up_proj",
+            "q_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-1.5b-tools-v2",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "k_proj",
+            "gate_proj",
+            "q_proj",
+            "v_proj",
+            "down_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-1.5b-tools",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "k_proj",
+            "o_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-1.5b-tools-sft-v3",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "v_proj",
+            "q_proj",
+            "k_proj",
+            "up_proj",
+            "gate_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "Keshav12345654321234/clinical-notes-qwen2.5-1.5b-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 16,
+          "target_modules": [
+            "down_proj",
+            "o_proj",
+            "k_proj",
+            "gate_proj",
+            "v_proj",
+            "q_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-1.5b-tools-sft-v4",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "gate_proj",
+            "up_proj",
+            "v_proj",
+            "q_proj",
+            "o_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "rizalbasri/qwen2.5-1.5b-intent-grosir-id",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "up_proj",
+            "q_proj",
+            "down_proj",
+            "k_proj",
+            "o_proj",
+            "v_proj"
+          ]
+        }
+      ]
+    },
+    "Qwen/Qwen2.5-3B-Instruct": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 68,
+      "has_safetensors": 79,
+      "has_datasets_tag": 24,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "other",
+          37
+        ],
+        [
+          "unspecified",
+          31
+        ],
+        [
+          "apache-2.0",
+          25
+        ],
+        [
+          "mit",
+          5
+        ],
+        [
+          "cc-by-4.0",
+          1
+        ],
+        [
+          "cc-by-sa-4.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 49,
+      "has_safetensors": 71,
+      "has_datasets_tag": 33,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          68
+        ],
+        [
+          "unspecified",
+          16
+        ],
+        [
+          "mit",
+          7
+        ],
+        [
+          "other",
+          5
+        ],
+        [
+          "cc-by-nc-sa-4.0",
+          1
+        ],
+        [
+          "gpl-3.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "millat/Qwen2.5-7B-BDLAW-LoRA",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj",
+            "o_proj",
+            "k_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "molbal/CRA-v1-Guided-7B",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 64,
+          "target_modules": [
+            "down_proj",
+            "up_proj",
+            "q_proj",
+            "gate_proj",
+            "v_proj",
+            "o_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "Thox-ai/ThoxGlobal-7B",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": "(?:.*?(?:language|text).*?(?:self_attn|attention|attn|mixer|mlp|feed_forward|ffn|dense|mixer).*?(?:q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj))|(?:\\bmodel\\.layers\\.[\\d]{1,}\\.(?:self_attn|attention|attn|mixer|mlp|feed_forward|ffn|dense|mixer)\\.(?:(?:q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)))"
+        },
+        {
+          "id": "Nexless/dental-ai-research-slm-0m-20260425-3845",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "o_proj",
+            "q_proj",
+            "k_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "Nanthasit/sakthai-context-7b-tools",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "k_proj",
+            "q_proj",
+            "o_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "deevade/qwen2.5-7B-q4-finetuned",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "v_proj",
+            "q_proj",
+            "up_proj",
+            "gate_proj",
+            "k_proj",
+            "down_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "namanadep/Qwen2.5-7B-Claude-Sonnet-Opus-Distill",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "v_proj",
+            "up_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "edoggy/commodities-crop-analyst-7b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "k_proj",
+            "v_proj",
+            "q_proj",
+            "o_proj",
+            "gate_proj",
+            "down_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "namanadep/Qwen2.5-7B-Manus-Distill",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "down_proj",
+            "k_proj",
+            "gate_proj",
+            "q_proj",
+            "v_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "Nexless/dental-research-slm-0m-20260426-4b31",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "q_proj",
+            "o_proj",
+            "k_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "hendra01/Qwen2.5-7B-Instruct-medical_summary",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 32,
+          "target_modules": [
+            "mlp.down_proj",
+            "self_attn.k_proj",
+            "self_attn.o_proj",
+            "mlp.up_proj",
+            "self_attn.v_proj",
+            "mlp.gate_proj",
+            "self_attn.q_proj"
+          ]
+        },
+        {
+          "id": "ybian-umd/Qwen2.5-7B-Instruct-gsm8k-1",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "o_proj",
+            "v_proj",
+            "gate_proj",
+            "k_proj",
+            "down_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "TIGER-Lab/StopLoss-Qwen2.5-7B-Instruct",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "o_proj",
+            "k_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "matt-hans93/ups-tools-qwen2.5-7b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 16,
+          "target_modules": [
+            "k_proj",
+            "gate_proj",
+            "up_proj",
+            "v_proj",
+            "o_proj",
+            "down_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "Susu11/qwen2.5-7b-socratic-tutor",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "gate_proj",
+            "down_proj",
+            "up_proj",
+            "q_proj",
+            "v_proj",
+            "k_proj",
+            "o_proj"
+          ]
+        }
+      ]
+    },
+    "Qwen/Qwen3-0.6B": {
+      "count_cap1000": 926,
+      "sampled_top": 100,
+      "has_adapter_config": 34,
+      "has_safetensors": 70,
+      "has_datasets_tag": 28,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          78
+        ],
+        [
+          "unspecified",
+          16
+        ],
+        [
+          "other",
+          2
+        ],
+        [
+          "mit",
+          2
+        ],
+        [
+          "cc-by-nc-4.0",
+          1
+        ],
+        [
+          "cc-by-nc-sa-4.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "vllm/self_cognition_Alice",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 32,
+          "target_modules": [
+            "up_proj",
+            "q_proj",
+            "down_proj",
+            "o_proj",
+            "v_proj",
+            "k_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "icml2026-7516/ThinkSafe-Qwen3-0.6B",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 16,
+          "target_modules": [
+            "v_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "phh/Qwen3-0.6B-TLDR-Lora",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "AkinaAoi/Qwen3-0.6B-LogiX-LoRA-Lab21",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "k_proj",
+            "q_proj",
+            "up_proj",
+            "o_proj",
+            "down_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "charent/self_cognition_Alice",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 32,
+          "target_modules": [
+            "up_proj",
+            "q_proj",
+            "down_proj",
+            "o_proj",
+            "v_proj",
+            "k_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "hieucaotrung/n21-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "up_proj",
+            "o_proj",
+            "gate_proj",
+            "v_proj",
+            "q_proj",
+            "k_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "Chanunsiri/qwen3-schedule-chatbot",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "k_proj",
+            "v_proj",
+            "q_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "NgoThinh05/qwen3-0.6b-logix-lora-n21",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "up_proj",
+            "q_proj",
+            "v_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "alice32/qwen3-0.6b-translate-research",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "v_proj",
+            "gate_proj",
+            "k_proj",
+            "up_proj",
+            "down_proj",
+            "o_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "Vladimirlv/ru-promptriever-qwen3-0.6b",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "up_proj",
+            "v_proj",
+            "o_proj",
+            "q_proj",
+            "gate_proj",
+            "down_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "vllm/self_cognition_Bob",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 32,
+          "target_modules": [
+            "k_proj",
+            "up_proj",
+            "v_proj",
+            "q_proj",
+            "o_proj",
+            "down_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "TDisokay/day21-qwen3-0.6b-logix-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+            "k_proj",
+            "o_proj",
+            "v_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "tuanvtxm6/K5-L3A-Day21-n21-lora-qwen3-0.6b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "k_proj",
+            "gate_proj",
+            "q_proj",
+            "o_proj",
+            "up_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "nguyenvandang/lab21-logix-qwen3-0.6b",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "q_proj",
+            "k_proj",
+            "down_proj",
+            "up_proj",
+            "o_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "CryptoYogi/qwen3-0.6b-vazhi",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "up_proj",
+            "o_proj",
+            "v_proj",
+            "q_proj",
+            "k_proj",
+            "gate_proj",
+            "down_proj"
+          ]
+        }
+      ]
+    },
+    "Qwen/Qwen3-1.7B": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 21,
+      "has_safetensors": 69,
+      "has_datasets_tag": 30,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          76
+        ],
+        [
+          "unspecified",
+          20
+        ],
+        [
+          "other",
+          3
+        ],
+        [
+          "bsd-2-clause",
+          1
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "overbloom/larp-ai",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "gate_proj",
+            "o_proj",
+            "up_proj",
+            "down_proj",
+            "q_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "Takzen/falcon-guard-1.7b",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "up_proj",
+            "o_proj",
+            "q_proj",
+            "v_proj",
+            "k_proj",
+            "gate_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "abdulelah1kh/SkyQuery-Qwen3-1.7B",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "k_proj",
+            "up_proj",
+            "down_proj",
+            "o_proj",
+            "q_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "yukihamada/Photon-1.7B-Instruct-v1",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 128,
+          "target_modules": [
+            "gate_proj",
+            "o_proj",
+            "v_proj",
+            "down_proj",
+            "k_proj",
+            "q_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "Takzen/magpie-1.7b",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "v_proj",
+            "q_proj",
+            "o_proj",
+            "gate_proj",
+            "down_proj",
+            "k_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "Hariharan05/Qwen3-1.7B-Distill-Claude",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 64,
+          "target_modules": [
+            "k_proj",
+            "gate_proj",
+            "o_proj",
+            "q_proj",
+            "v_proj",
+            "up_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "wlsdyd5373/jjmethod",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "gate_proj",
+            "up_proj",
+            "k_proj",
+            "o_proj",
+            "down_proj",
+            "v_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "digitable-lol/specgen-qwen3-1.7b",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "k_proj",
+            "q_proj",
+            "up_proj",
+            "gate_proj",
+            "o_proj",
+            "down_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "SZLHOLDINGS/SZL-Acoustic-Governance-1.7B",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+            "q_proj",
+            "v_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "M-Azfar/qwen3-1.7b-function-calling-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "gate_proj",
+            "v_proj",
+            "up_proj",
+            "down_proj",
+            "k_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "KittyLM/kittylm-qwen3-1.7b",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "v_proj",
+            "up_proj",
+            "o_proj",
+            "gate_proj",
+            "k_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "codegeist/codegeist-llm",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 8,
+          "target_modules": [
+            "k_proj",
+            "down_proj",
+            "o_proj",
+            "q_proj",
+            "gate_proj",
+            "v_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "vdomenici93/nano-coding",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "up_proj",
+            "k_proj",
+            "gate_proj",
+            "o_proj",
+            "down_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "MiaoWuMiaoWuy/stardew-wt-v3.1-lora",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "down_proj",
+            "gate_proj",
+            "o_proj",
+            "v_proj",
+            "q_proj",
+            "k_proj",
+            "up_proj"
+          ]
+        },
+        {
+          "id": "SZLHOLDINGS/SZL-Ouroboros-Auditor-1.7B",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+            "q_proj",
+            "v_proj",
+            "k_proj"
+          ]
+        }
+      ]
+    },
+    "Qwen/Qwen3-4B": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 56,
+      "has_safetensors": 76,
+      "has_datasets_tag": 18,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          51
+        ],
+        [
+          "unspecified",
+          41
+        ],
+        [
+          "mit",
+          2
+        ],
+        [
+          "cc-by-nc-sa-4.0",
+          2
+        ],
+        [
+          "openrail",
+          2
+        ],
+        [
+          "other",
+          1
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "Qwen/Qwen3-8B": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 62,
+      "has_safetensors": 85,
+      "has_datasets_tag": 30,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          62
+        ],
+        [
+          "unspecified",
+          24
+        ],
+        [
+          "mit",
+          7
+        ],
+        [
+          "other",
+          2
+        ],
+        [
+          "cc-by-nc-4.0",
+          2
+        ],
+        [
+          "cc-by-sa-4.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "meta-llama/Llama-3.2-1B-Instruct": {
+      "count_cap1000": 706,
+      "sampled_top": 100,
+      "has_adapter_config": 91,
+      "has_safetensors": 97,
+      "has_datasets_tag": 31,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "unspecified",
+          46
+        ],
+        [
+          "llama3.2",
+          43
+        ],
+        [
+          "apache-2.0",
+          7
+        ],
+        [
+          "mit",
+          2
+        ],
+        [
+          "cc-by-nc-4.0",
+          1
+        ],
+        [
+          "other",
+          1
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "minpeter/LoRA-Llama-3.2-1B-tool-vllm-ci",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "down_proj",
+            "gate_proj",
+            "up_proj",
+            "o_proj",
+            "q_proj",
+            "v_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "vllm/LoRA-Llama-3.2-1B-tool-vllm-ci",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "down_proj",
+            "gate_proj",
+            "up_proj",
+            "o_proj",
+            "q_proj",
+            "v_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "EdBergJr/Llama32_Baha_3",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "o_proj",
+            "v_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "F20201316/Llama-3.2-1B-journal-mood-lora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "up_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "mengbau/toolRouter-1B",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "up_proj",
+            "o_proj",
+            "q_proj",
+            "k_proj",
+            "gate_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "mengbau/recallResolver-1B",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "down_proj",
+            "gate_proj",
+            "v_proj",
+            "k_proj",
+            "up_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "bedio/llama-3.2-1b-airoboros-merged",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 16,
+          "target_modules": [
+            "up_proj",
+            "down_proj",
+            "gate_proj",
+            "v_proj",
+            "o_proj",
+            "q_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "Dinesh2001/Llama3.2-1B-QLoRA-Explainer",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "v_proj",
+            "q_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "codelion/Llama-3.2-1B-Instruct-tool-calling-lora",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 128,
+          "target_modules": [
+            "gate_proj",
+            "q_proj",
+            "down_proj",
+            "v_proj",
+            "up_proj",
+            "o_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "adamkarvonen/checkpoints_cls_latentqa_past_lens_Llama-3_2-1B-Instruct",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 128,
+          "target_modules": [
+            "gate_proj",
+            "o_proj",
+            "q_proj",
+            "down_proj",
+            "up_proj",
+            "v_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "mario-rc/emotional-rlaif-ppo-llama-3.2-1b-instruct",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "o_proj",
+            "k_proj",
+            "q_proj",
+            "v_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "GiangSon-5/Llama-3.2-1B-Instruct-QLoRA-UIT-VSFC",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "gate_proj",
+            "down_proj",
+            "o_proj",
+            "up_proj",
+            "v_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "EdBergJr/Llama32B_Baha_3",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "k_proj",
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "mario-rc/emotional-rlaif-dpo-llama-3.2-1b-instruct",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "down_proj",
+            "up_proj",
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "nitin4321k/Llama-3.2-1B-Instruct-tiny-sentiment-cpu-20261013-062857",
+          "peft_type": "LORA",
+          "r": 4,
+          "lora_alpha": 8,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        }
+      ]
+    },
+    "meta-llama/Llama-3.2-3B-Instruct": {
+      "count_cap1000": 956,
+      "sampled_top": 100,
+      "has_adapter_config": 42,
+      "has_safetensors": 91,
+      "has_datasets_tag": 66,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "llama3.2",
+          44
+        ],
+        [
+          "mit",
+          43
+        ],
+        [
+          "unspecified",
+          7
+        ],
+        [
+          "apache-2.0",
+          5
+        ],
+        [
+          "openrail",
+          1
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "meta-llama/Llama-3.1-8B-Instruct": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 64,
+      "has_safetensors": 82,
+      "has_datasets_tag": 20,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "llama3.1",
+          42
+        ],
+        [
+          "unspecified",
+          38
+        ],
+        [
+          "apache-2.0",
+          10
+        ],
+        [
+          "other",
+          4
+        ],
+        [
+          "cc-by-nc-4.0",
+          2
+        ],
+        [
+          "mit",
+          2
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "adamkarvonen/checkpoints_latentqa_cls_past_lens_Llama-3_1-8B-Instruct",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 128,
+          "target_modules": [
+            "down_proj",
+            "gate_proj",
+            "o_proj",
+            "v_proj",
+            "up_proj",
+            "k_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "Kawon/llama3.1-food-finetune_v14_r8",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "k_proj",
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "imperial-cpg/rl_hammer_openai_gpt-5_6-luna_vs_v2base_low_lora",
+          "peft_type": "LORA",
+          "r": 128,
+          "lora_alpha": 64,
+          "target_modules": [
+            "gate_proj",
+            "up_proj",
+            "q_proj",
+            "k_proj",
+            "o_proj",
+            "down_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "down_proj",
+            "up_proj",
+            "gate_proj",
+            "k_proj",
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "horvta/elias",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "sag-uniroma2/FrameLLaMA-3.1-8B-Instruct-FullFN17",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "o_proj",
+            "up_proj",
+            "k_proj",
+            "q_proj",
+            "gate_proj",
+            "v_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "nvidia/llama-3.1-nemoguard-8b-content-safety",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "q_proj",
+            "lm_head",
+            "gate_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "up_proj",
+            "down_proj"
+          ]
+        },
+        {
+          "id": "r-three/lora_baseline_lr3e-4_step400_rank64_banking77",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 16,
+          "target_modules": [
+            "v_proj",
+            "down_proj",
+            "up_proj",
+            "k_proj",
+            "gate_proj",
+            "o_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "higokri/RestoreKV-Llama-3.1-8B-Instruct_plus",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "higokri/RestoreKV-Llama-3.1-8B-Instruct",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "down_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "k_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "r-three/lora_baseline_lr3e-4_step400_rank64_circa",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 16,
+          "target_modules": [
+            "v_proj",
+            "up_proj",
+            "down_proj",
+            "gate_proj",
+            "o_proj",
+            "k_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "unige-fti/Llama-Aladdin-8B",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "down_proj",
+            "k_proj",
+            "q_proj",
+            "v_proj",
+            "up_proj",
+            "gate_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "r-three/lora_baseline_lr3e-4_step400_rank64_clinc_oos",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 16,
+          "target_modules": [
+            "up_proj",
+            "o_proj",
+            "down_proj",
+            "q_proj",
+            "v_proj",
+            "gate_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "Chengheng/llama8b-lora-sandbag-v1",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "k_proj",
+            "down_proj",
+            "gate_proj",
+            "o_proj",
+            "v_proj",
+            "up_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "r-three/lora_baseline_lr3e-4_step400_rank64_cryptonews_articles",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 16,
+          "target_modules": [
+            "gate_proj",
+            "v_proj",
+            "up_proj",
+            "o_proj",
+            "q_proj",
+            "k_proj",
+            "down_proj"
+          ]
+        }
+      ]
+    },
+    "google/gemma-2-2b-it": {
+      "count_cap1000": 607,
+      "sampled_top": 100,
+      "has_adapter_config": 97,
+      "has_safetensors": 99,
+      "has_datasets_tag": 39,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "gemma",
+          46
+        ],
+        [
+          "unspecified",
+          39
+        ],
+        [
+          "apache-2.0",
+          10
+        ],
+        [
+          "mit",
+          3
+        ],
+        [
+          "other",
+          2
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "HuggingFaceTB/SmolLM2-360M-Instruct": {
+      "count_cap1000": 90,
+      "sampled_top": 90,
+      "has_adapter_config": 72,
+      "has_safetensors": 87,
+      "has_datasets_tag": 32,
+      "has_readme": 90,
+      "downloads_ge10": 81,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          50
+        ],
+        [
+          "unspecified",
+          35
+        ],
+        [
+          "mit",
+          4
+        ],
+        [
+          "cc-by-nc-sa-4.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": {
+      "count_cap1000": 91,
+      "sampled_top": 91,
+      "has_adapter_config": 77,
+      "has_safetensors": 91,
+      "has_datasets_tag": 22,
+      "has_readme": 91,
+      "downloads_ge10": 49,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          42
+        ],
+        [
+          "unspecified",
+          40
+        ],
+        [
+          "mit",
+          7
+        ],
+        [
+          "other",
+          1
+        ],
+        [
+          "cc-by-sa-4.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "mistralai/Mistral-7B-Instruct-v0.2": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 94,
+      "has_safetensors": 96,
+      "has_datasets_tag": 40,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          75
+        ],
+        [
+          "unspecified",
+          15
+        ],
+        [
+          "mit",
+          7
+        ],
+        [
+          "other",
+          2
+        ],
+        [
+          "gpl-3.0",
+          1
+        ]
+      ],
+      "sample_adapter_configs": []
+    },
+    "mistralai/Mistral-7B-v0.1": {
+      "count_cap1000": 1000,
+      "sampled_top": 100,
+      "has_adapter_config": 98,
+      "has_safetensors": 92,
+      "has_datasets_tag": 41,
+      "has_readme": 100,
+      "downloads_ge10": 100,
+      "licenses_top5": [
+        [
+          "apache-2.0",
+          57
+        ],
+        [
+          "unspecified",
+          40
+        ],
+        [
+          "mit",
+          3
+        ]
+      ],
+      "sample_adapter_configs": [
+        {
+          "id": "predibase/gsm8k",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "typeof/zephyr-7b-beta-lora",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 16,
+          "target_modules": [
+            "up_proj",
+            "v_proj",
+            "o_proj",
+            "q_proj",
+            "k_proj",
+            "down_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "alignment-handbook/zephyr-7b-sft-qlora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "v_proj",
+            "down_proj",
+            "up_proj",
+            "gate_proj",
+            "o_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "predibase/dbpedia",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "v_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "samaya-ai/promptriever-mistral-v0.1-7b-v1",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "o_proj",
+            "q_proj",
+            "v_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "predibase/hellaswag",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "alignment-handbook/zephyr-7b-dpo-qlora",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 16,
+          "target_modules": [
+            "up_proj",
+            "v_proj",
+            "down_proj",
+            "gate_proj",
+            "q_proj",
+            "o_proj",
+            "k_proj"
+          ]
+        },
+        {
+          "id": "predibase/magicoder",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "v_proj",
+            "q_proj"
+          ]
+        },
+        {
+          "id": "predibase/cnn",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "predibase/glue_qqp",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "sleeepeer/PromptLocate",
+          "peft_type": "LORA",
+          "r": 32,
+          "lora_alpha": 64,
+          "target_modules": [
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "lm_head",
+            "q_proj",
+            "up_proj",
+            "down_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "vllm/zephyr-7b-beta-lora",
+          "peft_type": "LORA",
+          "r": 64,
+          "lora_alpha": 16,
+          "target_modules": [
+            "up_proj",
+            "v_proj",
+            "o_proj",
+            "q_proj",
+            "k_proj",
+            "down_proj",
+            "gate_proj"
+          ]
+        },
+        {
+          "id": "sanjana231100/hr-llm-mistral-dpo",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "v_proj",
+            "q_proj",
+            "k_proj",
+            "o_proj"
+          ]
+        },
+        {
+          "id": "predibase/wikisql",
+          "peft_type": "LORA",
+          "r": 8,
+          "lora_alpha": 16,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        {
+          "id": "sanjana231100/hr-llm-mistral-sft",
+          "peft_type": "LORA",
+          "r": 16,
+          "lora_alpha": 32,
+          "target_modules": [
+            "o_proj",
+            "k_proj",
+            "v_proj",
+            "q_proj"
+          ]
+        }
+      ]
+    }
+  },
+  "curated_collections": {
+    "Lots-of-LoRAs (Mistral-7B)": {
+      "models_count_cap1000": 1000,
+      "sample_models": [
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task280",
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task190",
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task391",
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task290",
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task1391",
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task1342",
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task442",
+        "Lots-of-LoRAs/Mistral-7B-Instruct-v0.2-4b-r16-task620"
+      ],
+      "datasets_count": 1000,
+      "sample_datasets": [
+        "Lots-of-LoRAs/task045_miscellaneous_sentence_paraphrasing",
+        "Lots-of-LoRAs/task588_amazonfood_rating_classification",
+        "Lots-of-LoRAs/task461_qasper_question_generation",
+        "Lots-of-LoRAs/task083_babi_t1_single_supporting_fact_answer_generation",
+        "Lots-of-LoRAs/task1332_check_leap_year",
+        "Lots-of-LoRAs/task893_gap_fill_the_blank_coreference_resolution",
+        "Lots-of-LoRAs/task1400_obqa_incorrect_answer_generation",
+        "Lots-of-LoRAs/task296_storycloze_correct_end_classification"
+      ]
+    },
+    "lorahub (Flan-T5)": {
+      "models_count_cap1000": 337,
+      "sample_models": [
+        "lorahub/flan_t5_large-qasc_qa_with_separated_facts_3",
+        "lorahub/flan_t5_large-ag_news_subset",
+        "lorahub/flan_t5_large-web_questions_whats_the_answer",
+        "lorahub/flan_t5_large-wiki_hop_original_choose_best_object_affirmative_1",
+        "lorahub/flan_t5_large-quoref_What_Is_The_Answer",
+        "lorahub/flan_t5_large-qasc_is_correct_1",
+        "lorahub/flan_t5_large-ropes_given_background_situation",
+        "lorahub/flan_t5_large-duorc_SelfRC_title_generation"
+      ],
+      "datasets_count": 1,
+      "sample_datasets": [
+        "lorahub/flanv2"
+      ]
+    },
+    "SakanaAI (Text-to-LoRA)": {
+      "models_count_cap1000": 50,
+      "sample_models": [
+        "SakanaAI/longtail-tts",
+        "SakanaAI/EvoVLM-JP-v1-7B",
+        "SakanaAI/EvoLLM-JP-v1-7B",
+        "SakanaAI/EvoLLM-JP-A-v1-7B",
+        "SakanaAI/EvoLLM-JP-v1-10B",
+        "SakanaAI/EvoSDXL-JP-v1",
+        "SakanaAI/DiscoPOP-zephyr-7b-gemma",
+        "SakanaAI/Llama-3-8B-Instruct-OS-Expert"
+      ],
+      "datasets_count": 21,
+      "sample_datasets": [
+        "SakanaAI/speechfreq-yomi-bench",
+        "SakanaAI/JA-VLM-Bench-In-the-Wild",
+        "SakanaAI/JA-VG-VQA-500",
+        "SakanaAI/gsm8k-ja-test_250-1319",
+        "SakanaAI/JA-Multi-Image-VQA",
+        "SakanaAI/ChouBun",
+        "SakanaAI/AI-CUDA-Engineer-Archive",
+        "SakanaAI/ALE-Bench"
+      ]
+    }
+  }
+}
