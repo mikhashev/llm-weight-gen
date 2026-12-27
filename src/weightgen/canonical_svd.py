@@ -9,7 +9,7 @@ import numpy as np
 class CanonicalDiagnostics:
     effective_rank: int
     min_rel_gap: float
-    degenerate_pairs: list[tuple[int, int, float]]
+    rel_gaps: list[float]
 
 
 def canonicalize_lora(
@@ -18,7 +18,6 @@ def canonicalize_lora(
     alpha: float | None = None,
     target_rank: int | None = None,
     eps: float = 1e-12,
-    gap_tol: float = 1e-3,
     return_diag: bool = False,
 ):
     """Return gauge-invariant (B_can, A_can, S[, diag]) with B_can @ A_can == (alpha/r) * B @ A."""
@@ -60,17 +59,11 @@ def canonicalize_lora(
             U[:, j] = -U[:, j]
             V[:, j] = -V[:, j]
 
-    # Measure singular-value gaps: degenerate s_i ~= s_{i+1} retains residual 2D subspace rotation (CC #958)
-    deg_pairs: list[tuple[int, int, float]] = []
-    min_rel_gap = float("inf")
+    # Log full adjacent relative singular-value gaps (s_i - s_{i+1}) / s_i without hardcoded cutoff (CC #960)
+    rel_gaps: list[float] = []
     for j in range(eff_rank - 1):
-        rel_gap = float((S[j] - S[j + 1]) / max(S[j], eps))
-        if rel_gap < min_rel_gap:
-            min_rel_gap = rel_gap
-        if rel_gap < gap_tol:
-            deg_pairs.append((j, j + 1, rel_gap))
-    if eff_rank < 2:
-        min_rel_gap = float("inf")
+        rel_gaps.append(float((S[j] - S[j + 1]) / max(S[j], eps)))
+    min_rel_gap = min(rel_gaps) if rel_gaps else float("inf")
 
     sqrt_s = np.sqrt(np.maximum(S, 0.0))
     B_can = np.zeros((d_out, r_out), dtype=np.float32)
@@ -82,7 +75,7 @@ def canonicalize_lora(
     S_out[:k] = S.astype(np.float32)
 
     if return_diag:
-        return B_can, A_can, S_out, CanonicalDiagnostics(eff_rank, min_rel_gap, deg_pairs)
+        return B_can, A_can, S_out, CanonicalDiagnostics(eff_rank, min_rel_gap, rel_gaps)
     return B_can, A_can, S_out
 
 
@@ -117,3 +110,40 @@ def delta_w_cosine(
     if n1 <= eps or n2 <= eps:
         return 0.0
     return float(delta_w_inner_product(B1, A1, B2, A2, scale1, scale2) / (n1 * n2))
+
+
+def adapter_delta_w_inner_product(
+    adapter1: dict[str, tuple[np.ndarray, np.ndarray, float]],
+    adapter2: dict[str, tuple[np.ndarray, np.ndarray, float]],
+) -> float:
+    """Global Frobenius inner product summed across all shared LoRA modules (CC #960)."""
+    total = 0.0
+    for mod in set(adapter1) & set(adapter2):
+        B1, A1, s1 = adapter1[mod]
+        B2, A2, s2 = adapter2[mod]
+        total += delta_w_inner_product(B1, A1, B2, A2, s1, s2)
+    return float(total)
+
+
+def adapter_delta_w_frobenius_distance(
+    adapter1: dict[str, tuple[np.ndarray, np.ndarray, float]],
+    adapter2: dict[str, tuple[np.ndarray, np.ndarray, float]],
+) -> float:
+    """Global ||ΔW_1 - ΔW_2||_F across all modules (used by retraining ruler & ΔW-NN)."""
+    n1_sq = adapter_delta_w_inner_product(adapter1, adapter1)
+    n2_sq = adapter_delta_w_inner_product(adapter2, adapter2)
+    cross = adapter_delta_w_inner_product(adapter1, adapter2)
+    return float(np.sqrt(max(0.0, n1_sq + n2_sq - 2.0 * cross)))
+
+
+def adapter_delta_w_cosine(
+    adapter1: dict[str, tuple[np.ndarray, np.ndarray, float]],
+    adapter2: dict[str, tuple[np.ndarray, np.ndarray, float]],
+    eps: float = 1e-12,
+) -> float:
+    """Global ΔW cosine across all modules: sum_m <ΔW_1m, ΔW_2m> / (||ΔW_1||_F ||ΔW_2||_F)."""
+    n1 = np.sqrt(max(0.0, adapter_delta_w_inner_product(adapter1, adapter1)))
+    n2 = np.sqrt(max(0.0, adapter_delta_w_inner_product(adapter2, adapter2)))
+    if n1 <= eps or n2 <= eps:
+        return 0.0
+    return float(adapter_delta_w_inner_product(adapter1, adapter2) / (n1 * n2))

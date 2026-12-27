@@ -1,5 +1,8 @@
 import numpy as np
 from weightgen.canonical_svd import (
+    adapter_delta_w_cosine,
+    adapter_delta_w_frobenius_distance,
+    adapter_delta_w_inner_product,
     canonicalize_lora,
     delta_w_cosine,
     delta_w_frobenius_distance,
@@ -27,7 +30,7 @@ def test_canonical_svd_reconstruction_and_gauge_invariance():
     dW_1 = B1.astype(np.float64) @ A1.astype(np.float64)
     rel_err = np.linalg.norm(dW_1 - dW_ref) / np.linalg.norm(dW_ref)
     assert rel_err < 1e-5, f"Reconstruction error too large: {rel_err}"
-    assert diag1.effective_rank == r and diag1.min_rel_gap > 0.0 and len(diag1.degenerate_pairs) == 0
+    assert diag1.effective_rank == r and diag1.min_rel_gap > 0.0 and len(diag1.rel_gaps) == r - 1
 
     assert np.max(np.abs(S1 - S2)) < 1e-5
     assert np.max(np.abs(B1 - B2)) < 1e-4
@@ -35,16 +38,33 @@ def test_canonical_svd_reconstruction_and_gauge_invariance():
 
 
 def test_singular_value_degeneracy_logging():
-    # Construct exact repeated singular values s_0 == s_1 == 2.0
     U = np.eye(16, 4)
     V = np.eye(12, 4)
     S_diag = np.diag([2.0, 2.0, 0.8, 0.2])
     B = U @ S_diag
     A = V.T
-    _, _, _, diag = canonicalize_lora(B, A, return_diag=True, gap_tol=1e-3)
+    _, _, _, diag = canonicalize_lora(B, A, return_diag=True)
     assert diag.effective_rank == 4
-    assert diag.min_rel_gap < 1e-6
-    assert len(diag.degenerate_pairs) == 1 and diag.degenerate_pairs[0][:2] == (0, 1)
+    assert len(diag.rel_gaps) == 3
+    assert diag.min_rel_gap < 1e-6 and diag.rel_gaps[0] < 1e-6 and diag.rel_gaps[1] > 0.5
+
+
+def test_adapter_global_delta_w_metrics():
+    rng = np.random.default_rng(77)
+    ad1 = {
+        "q_proj": (rng.standard_normal((32, 8)), rng.standard_normal((8, 32)), 2.0),
+        "v_proj": (rng.standard_normal((64, 8)), rng.standard_normal((8, 32)), 2.0),
+    }
+    ad2 = {
+        "q_proj": (rng.standard_normal((32, 16)), rng.standard_normal((16, 32)), 1.0),
+        "v_proj": (rng.standard_normal((64, 16)), rng.standard_normal((16, 32)), 1.0),
+    }
+    vec1 = np.concatenate([(s * (B @ A)).ravel() for _, (B, A, s) in sorted(ad1.items())])
+    vec2 = np.concatenate([(s * (B @ A)).ravel() for _, (B, A, s) in sorted(ad2.items())])
+    assert abs(adapter_delta_w_inner_product(ad1, ad2) - float(np.dot(vec1, vec2))) < 1e-10
+    assert abs(adapter_delta_w_frobenius_distance(ad1, ad2) - float(np.linalg.norm(vec1 - vec2))) < 1e-10
+    cos_ref = float(np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2)))
+    assert abs(adapter_delta_w_cosine(ad1, ad2) - cos_ref) < 1e-12
 
 
 def test_trace_delta_w_metrics_match_materialized():
@@ -111,10 +131,17 @@ def test_split_disjointness_catches_all_leaks():
         assert "Near-duplicate" in str(e)
 
 
+    # Self-trained LoRAs leave author="" and separate via lineage_group + task_family without false positive (CC #960)
+    self_tr = AdapterRecord("self/style1_r0", "local", "sd15", "mit", "", "watercolor", 16, 16.0, ["to_q"], "sha_s1", ["style1"], lineage_group="style1")
+    self_te = AdapterRecord("self/style2_r0", "local", "sd15", "mit", "", "woodcut", 16, 16.0, ["to_q"], "sha_s2", ["style2"], lineage_group="style2")
+    assert verify_split_disjointness([self_tr, self_te], {"train": ["self/style1_r0"], "test": ["self/style2_r0"]}) == {"train": 1, "test": 1}
+
+
 if __name__ == "__main__":
     test_canonical_svd_reconstruction_and_gauge_invariance()
     test_singular_value_degeneracy_logging()
     test_trace_delta_w_metrics_match_materialized()
+    test_adapter_global_delta_w_metrics()
     test_rank_padding_and_zero_adapter()
     test_split_disjointness_catches_all_leaks()
     print("ALL_WEIGHTGEN_TESTS_PASSED")

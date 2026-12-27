@@ -14,7 +14,7 @@ class AdapterRecord:
     revision: str
     base_model: str
     license: str
-    author: str
+    author: str  # Source dataset/image author; leave "" for self-trained LoRAs (use lineage_group)
     task_family: str
     rank: int
     lora_alpha: float
