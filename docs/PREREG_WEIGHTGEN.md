@@ -15,7 +15,9 @@ Can a generative weight model (3-stage architecture analogous to modern audio mo
   5. **Calibrated noisy copy (`calibrated_noisy_copy_baseline`)** — `sigma_rel` calibrated so `||ΔW(noisy) - ΔW(train_nn)||_F == cand_to_train_min_dist` (equal-novelty Zeng et al. killer baseline).
   6. **Exact rank-`r` Frobenius-optimal average of top-`k` training LoRAs** (`mean_topk_adapters`).
   7. **Retraining Ruler (`R >= 3` independent oracle LoRAs** trained from independent seeds on the same held-out style/task):
-     - Reports scale-honest **`explained_gain = 1 - d(c, o) / d(0, o)`**, **`norm_ratio = ||c||_F / ||o||_F`**, and separates **`collapse_alarm`** (norm shrinkage / near-zero oracle cosine) from **`memorization_alarm`** (non-collapsed candidate closer/more aligned to train than genuine held-out oracles).
+     - Primary scale-invariant metric: **`cos_ratio = mean cos(c, o) / mean cos(o, o')`** (half-norm shrinkage cannot cheat this!), accompanied by `norm_ratio = ||c||_F / ||o||_F` and `explained_gain = 1 - d(c, o) / d(0, o)`.
+     - **Resolvability precondition (`CC #966`):** requires `mean cos(o, o') >= 0.05` and `mean cos(o, o') > max cos(o, train) + 0.05`; otherwise emits `ruler_status = "ruler_unresolvable"` without firing false cosine-collapse alarms.
+     - **First real Stage 0 GPU probe (before any generator):** train `R = 3` independent SD1.5 LoRAs on 1 SFW style (~20-40 min on RTX PRO 4500) to empirically measure `mean cos(o, o')` in `ΔW` and verify whether the `ΔW` ruler is resolvable across seeds.
 
 ## 3. Staged Roadmap (RTX PRO 4500 32 GB)
 

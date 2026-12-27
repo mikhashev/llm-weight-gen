@@ -101,10 +101,29 @@ def test_cc_964_zero_lora_and_large_train_norm_stress():
     z = suite["zero_lora"]
     assert z.explained_gain == 0.0 and z.norm_ratio == 0.0, z
     assert z.collapse_alarm is True and z.memorization_alarm is False, z
+    assert z.ruler_resolvable is False and z.ruler_status == "ruler_unresolvable" and z.cos_ratio is None, z
 
-    # Shrunk mean of 8 train LoRAs: caught by collapse_alarm (near-zero oracle cosine & non-positive gain)
-    m8 = suite["mean_8_train"]
-    assert m8.explained_gain <= 0.02 and m8.collapse_alarm is True, m8
+    # Orthogonal oracles => ruler_unresolvable: an independent full-norm oracle must NOT trigger a false collapse alarm (CC #966)
+    fresh_oracle = rand_ad(1.0)
+    rep_unres = evaluate_retraining_ruler("cc966_unres", fresh_oracle, oracles, train_pool)
+    assert rep_unres.ruler_status == "ruler_unresolvable" and rep_unres.collapse_alarm is False, rep_unres
+
+    # Medium-agreement oracles (w=0.6): cos_ratio is scale-invariant (0.5x norm cannot beat honest oracle!) (CC #966)
+    shared_B = rng.standard_normal((256, 8)).astype(np.float32) * 0.05
+    shared_A = rng.standard_normal((8, 256)).astype(np.float32) * 0.05
+    def mixed_ad(w: float, scale: float = 1.0):
+        s_noise = float(np.sqrt(max(0.0, 1.0 - w * w)))
+        B = (w * shared_B + s_noise * rng.standard_normal((256, 8)).astype(np.float32) * 0.05) * scale
+        A = (w * shared_A + s_noise * rng.standard_normal((8, 256)).astype(np.float32) * 0.05)
+        return {"m": (B, A, 1.0)}
+    oracles_med = [mixed_ad(0.7) for _ in range(3)]
+    honest_med = mixed_ad(0.7, scale=1.0)
+    half_med = {"m": (honest_med["m"][0] * 0.5, honest_med["m"][1], 1.0)}
+    r_hon = evaluate_retraining_ruler("cc966_med", honest_med, oracles_med, train_pool)
+    r_hlf = evaluate_retraining_ruler("cc966_med", half_med, oracles_med, train_pool)
+    assert r_hon.ruler_resolvable is True and r_hon.cos_ratio is not None and r_hlf.cos_ratio is not None
+    assert abs(r_hon.cos_ratio - r_hlf.cos_ratio) < 1e-3, (r_hon.cos_ratio, r_hlf.cos_ratio)
+    assert r_hlf.norm_ratio < 0.6 and r_hon.norm_ratio > 0.8
 
     # Calibrated Zeng noisy copy matches target ΔW distance within 1%
     target_d = 0.25
