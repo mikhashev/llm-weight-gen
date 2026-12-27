@@ -20,7 +20,7 @@ Modern audio generation models (MusicGen, Suno, Stable Audio) do not model raw 4
      4. **Nearest training LoRA + Gaussian noise** (key killer baseline from `arXiv:2506.07998`)
      5. Mean / interpolation of top-k training LoRAs
      6. **Retraining ruler** (`R >= 3` independent oracle LoRAs trained on each held-out style/task to calibrate genuine solution-to-solution distance vs. memorization distance to train)
-   - **Win criterion:** generated LoRA beats base, nearest training neighbor (both by description and in `ΔW`), nearest neighbor + Gaussian noise, and top-k neighbor average on unseen held-out families, while matching the retraining ruler rather than collapsing to train.
+   - **Win criterion (CC `#964`):** strictly **FUNCTIONAL** on held-out unseen styles/tasks (identical-seed CLIP/DINO + visual grid, or held-out LLM task accuracy/ROUGE), beating base/`zero_lora`, `train_mean`, `ΔW`-NN, prompt-NN, **equal-novelty calibrated noisy copy**, and top-k mean. The `ΔW` Retraining Ruler (`explained_gain = 1 - d(c,o)/d(0,o)`, `norm_ratio`, separate `collapse_alarm` and `memorization_alarm`) is strictly an anti-memorization & anti-collapse audit, never sufficient by itself.
 
 ## Parallel Track — Neural-to-Audio
 See [docs/CONCEPT_NEURAL_TO_AUDIO.md](docs/CONCEPT_NEURAL_TO_AUDIO.md) for the exact-delivery audio modem (`FileJack` / `ggwave`) and analog channel degradation (HPF, phase/group delay, clock drift, clipping, lossy codecs vs. INT4/INT8 quantization) tracks.

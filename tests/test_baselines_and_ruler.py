@@ -1,10 +1,16 @@
 import tempfile
 from pathlib import Path
 import numpy as np
-from weightgen.baselines import mean_topk_adapters, nearest_neighbor_delta_w, nearest_neighbor_prompt, noisy_copy_baseline
+from weightgen.baselines import (
+    calibrated_noisy_copy_baseline,
+    mean_topk_adapters,
+    nearest_neighbor_delta_w,
+    nearest_neighbor_prompt,
+    noisy_copy_baseline,
+)
 from weightgen.canonical_svd import adapter_delta_w_frobenius_distance
 from weightgen.io_safetensors import load_lora_from_tensors, load_lora_npz, save_lora_npz
-from weightgen.ruler import evaluate_retraining_ruler
+from weightgen.ruler import evaluate_retraining_ruler, evaluate_ruler_suite, zero_like_adapter
 
 
 def test_io_peft_and_kohya_loaders():
@@ -64,20 +70,51 @@ def test_ruler_distinguishes_memorization_from_generalization():
     rep_gen = evaluate_retraining_ruler("t_held", genuine, oracles, train_pool)
     rep_mem = evaluate_retraining_ruler("t_held", memorized, oracles, train_pool)
 
-    assert rep_gen.memorization_alarm is False, rep_gen
-    assert rep_gen.ruler_dist_ratio < 1.3, rep_gen
-    assert rep_mem.memorization_alarm is True, rep_mem
+    assert rep_gen.memorization_alarm is False and rep_gen.collapse_alarm is False, rep_gen
+    assert rep_gen.explained_gain > 0.5, rep_gen
+    assert rep_mem.memorization_alarm is True and rep_mem.collapse_alarm is False, rep_mem
     assert rep_mem.cand_nearest_train_id == "tr_0"
 
-    # Prompt NN sanity
     nn_p = nearest_neighbor_prompt(np.array([1.0, 0.0]), {"a": np.array([0.9, 0.1]), "b": np.array([0.0, 1.0])}, top_k=1)
     assert nn_p[0][0] == "a"
     nn_w = nearest_neighbor_delta_w(memorized, train_pool)
     assert nn_w[0] == "tr_0"
 
 
+def test_cc_964_zero_lora_and_large_train_norm_stress():
+    """Exact CC #964 stress test: d=256, r=8, 3 nearly-orthogonal oracles, 50 train LoRAs with 2x larger norms."""
+    rng = np.random.default_rng(964)
+    def rand_ad(scale_mult: float):
+        return {"m": (
+            (rng.standard_normal((256, 8)) * 0.05 * scale_mult).astype(np.float32),
+            (rng.standard_normal((8, 256)) * 0.05).astype(np.float32),
+            1.0,
+        )}
+
+    train_pool = {f"tr_{i}": rand_ad(2.0) for i in range(50)}  # 2x larger norm than oracles!
+    oracles = [rand_ad(1.0) for _ in range(3)]
+    mean8 = mean_topk_adapters([train_pool[f"tr_{i}"] for i in range(8)], target_rank=8)
+
+    suite = evaluate_ruler_suite("cc964_stress", {"mean_8_train": mean8}, oracles, train_pool, train_mean_rank=8)
+
+    # Zero LoRA: explained_gain == 0.0, collapse_alarm == True, memorization_alarm == False (even with 2x train norms!)
+    z = suite["zero_lora"]
+    assert z.explained_gain == 0.0 and z.norm_ratio == 0.0, z
+    assert z.collapse_alarm is True and z.memorization_alarm is False, z
+
+    # Shrunk mean of 8 train LoRAs: caught by collapse_alarm (near-zero oracle cosine & non-positive gain)
+    m8 = suite["mean_8_train"]
+    assert m8.explained_gain <= 0.02 and m8.collapse_alarm is True, m8
+
+    # Calibrated Zeng noisy copy matches target ΔW distance within 1%
+    target_d = 0.25
+    cal_ad, sig, achieved_d = calibrated_noisy_copy_baseline(train_pool["tr_0"], target_d, rng)
+    assert sig > 0.0 and abs(achieved_d - target_d) / target_d < 0.01, (sig, achieved_d, target_d)
+
+
 if __name__ == "__main__":
     test_io_peft_and_kohya_loaders()
     test_mean_topk_exact_frobenius_average()
     test_ruler_distinguishes_memorization_from_generalization()
+    test_cc_964_zero_lora_and_large_train_norm_stress()
     print("ALL_BASELINES_AND_RULER_TESTS_PASSED")

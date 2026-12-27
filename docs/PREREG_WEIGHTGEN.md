@@ -5,16 +5,17 @@
 ## 1. Core Hypothesis
 Can a generative weight model (3-stage architecture analogous to modern audio models: **Canonical SVD LoRA Codec -> Conditional Prompt-to-Weights Generator -> Decoder**) synthesize functional, task-specific LoRA adapters for **strictly unseen styles/tasks** that genuinely generalize rather than memorizing or linearly interpolating training checkpoints?
 
-## 2. Anti-Memorization Discipline (Zeng et al., arXiv:2506.07998 & CC #958)
-Every generated LoRA `G` for a held-out style/task MUST be evaluated on identical seeds/prompts against all **6 mandatory controls** built in Stage 0 (`src/weightgen/baselines.py` + `src/weightgen/ruler.py`):
-1. **Base model** (no LoRA).
-2. **Nearest training LoRA in `ΔW = BA` space** (global trace Frobenius distance, no `d_out x d_in` materialization).
-3. **Nearest training LoRA by prompt/description embedding cosine.**
-4. **Nearest training LoRA + relative Gaussian noise** (Zeng et al. killer baseline).
-5. **Exact rank-`r` Frobenius-optimal average of top-`k` training LoRAs** (`mean_topk_adapters`).
-6. **Retraining Ruler (`R >= 3` independent oracle LoRAs** trained from independent seeds on the same held-out style/task):
-   - Measures natural solution-to-solution distance `oracle_pairwise_dist` and natural `oracle_to_train_min_dist`.
-   - Flags `memorization_alarm = True` if `cand_to_train_min_dist < 0.85 * oracle_to_train_min_dist` (and closer to train than to held-out oracles) or `cand_to_train_max_cos >= 0.90`.
+## 2. Anti-Memorization & Anti-Collapse Discipline (Zeng et al., arXiv:2506.07998 & CC #958, #964)
+- **Primary Win Criterion = Strictly FUNCTIONAL output** on held-out unseen styles/tasks (identical-seed image CLIP/DINO + visual grid, or held-out LLM task accuracy/ROUGE). A zero LoRA or shrunk average can look close in raw `ΔW` L2 without producing the target style/behavior, so **`ΔW` metrics are strictly an anti-memorization & anti-collapse audit — never sufficient for a win on their own.**
+- Every generated LoRA `G` for a held-out style/task MUST be evaluated on identical seeds/prompts against all **7 mandatory controls** built in Stage 0 (`src/weightgen/baselines.py` + `src/weightgen/ruler.py`):
+  1. **Base model / Zero LoRA (`ΔW = 0`)** — mandatory row in every ruler report (`explained_gain == 0.0`).
+  2. **Mean of the entire training pool (`train_mean`)** — mandatory row in every ruler report.
+  3. **Nearest training LoRA in `ΔW = BA` space** (global trace Frobenius distance).
+  4. **Nearest training LoRA by prompt/description embedding cosine.**
+  5. **Calibrated noisy copy (`calibrated_noisy_copy_baseline`)** — `sigma_rel` calibrated so `||ΔW(noisy) - ΔW(train_nn)||_F == cand_to_train_min_dist` (equal-novelty Zeng et al. killer baseline).
+  6. **Exact rank-`r` Frobenius-optimal average of top-`k` training LoRAs** (`mean_topk_adapters`).
+  7. **Retraining Ruler (`R >= 3` independent oracle LoRAs** trained from independent seeds on the same held-out style/task):
+     - Reports scale-honest **`explained_gain = 1 - d(c, o) / d(0, o)`**, **`norm_ratio = ||c||_F / ||o||_F`**, and separates **`collapse_alarm`** (norm shrinkage / near-zero oracle cosine) from **`memorization_alarm`** (non-collapsed candidate closer/more aligned to train than genuine held-out oracles).
 
 ## 3. Staged Roadmap (RTX PRO 4500 32 GB)
 

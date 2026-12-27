@@ -1,4 +1,5 @@
 from .baselines import (
+    calibrated_noisy_copy_baseline,
     mean_topk_adapters,
     nearest_neighbor_delta_w,
     nearest_neighbor_prompt,
@@ -22,7 +23,7 @@ from .io_safetensors import (
     save_lora_npz,
 )
 from .manifest import AdapterRecord, verify_split_disjointness, weight_fingerprint, write_manifest_jsonl
-from .ruler import RulerReport, evaluate_retraining_ruler
+from .ruler import RulerReport, adapter_delta_w_norm, evaluate_retraining_ruler, evaluate_ruler_suite, zero_like_adapter
 
 __all__ = [
     "AdapterDict",

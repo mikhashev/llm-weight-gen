@@ -13,11 +13,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from weightgen.baselines import mean_topk_adapters, nearest_neighbor_delta_w, noisy_copy_baseline
+from weightgen.baselines import calibrated_noisy_copy_baseline, mean_topk_adapters, nearest_neighbor_delta_w, noisy_copy_baseline
 from weightgen.canonical_svd import canonicalize_lora
 from weightgen.io_safetensors import AdapterDict, load_lora_npz, load_lora_safetensors
 from weightgen.manifest import AdapterRecord, verify_split_disjointness
-from weightgen.ruler import evaluate_retraining_ruler
+from weightgen.ruler import evaluate_ruler_suite
 
 
 def _make_synthetic_adapter(base_vec: dict[str, tuple[np.ndarray, np.ndarray]], noise: float, rng: np.random.Generator) -> AdapterDict:
@@ -53,27 +53,34 @@ def run_synthetic_smoke(out_dir: Path, seed: int = 42) -> dict:
     splits = {"train": list(train_pool.keys()), "test": [f"self/heldout_oracle_{j}" for j in range(3)]}
     split_counts = verify_split_disjointness(records, splits)
 
-    # Evaluate 4 candidate behaviors on the exact same Retraining Ruler:
-    # 1. Genuine generalizing candidate (near held-out manifold)
     cand_genuine = _make_synthetic_adapter(held_proto, 0.009, rng)
-    # 2. Memorizing candidate (noisy copy of train_style_0 — Zeng et al. failure mode)
     cand_memorized = noisy_copy_baseline(train_pool["self/train_style_0"], sigma_rel=0.05, rng=rng)
-    # 3. Mean of top-3 train styles
     cand_mean3 = mean_topk_adapters([train_pool[f"self/train_style_{i}"] for i in range(3)], target_rank=8)
+    # Zeng equal-novelty calibrated noisy copy matched to cand_genuine's distance from train (CC #964)
+    nn_id, target_d, _ = nearest_neighbor_delta_w(cand_genuine, train_pool)
+    cand_cal_noisy, cal_sig, cal_dist = calibrated_noisy_copy_baseline(train_pool[nn_id], target_d, rng)
 
-    reports = {
-        "genuine_candidate": evaluate_retraining_ruler("heldout_style", cand_genuine, oracles, train_pool).to_dict(),
-        "memorized_noisy_copy": evaluate_retraining_ruler("heldout_style", cand_memorized, oracles, train_pool).to_dict(),
-        "mean_top3_train": evaluate_retraining_ruler("heldout_style", cand_mean3, oracles, train_pool).to_dict(),
-    }
+    suite = evaluate_ruler_suite(
+        "heldout_style",
+        {
+            "genuine_candidate": cand_genuine,
+            "memorized_noisy_copy": cand_memorized,
+            "calibrated_noisy_copy": cand_cal_noisy,
+            "mean_top3_train": cand_mean3,
+        },
+        oracles,
+        train_pool,
+        train_mean_rank=8,
+    )
+    reports = {k: v.to_dict() for k, v in suite.items()}
 
-    # Verify SVD gap diagnostics on one sample
     _, _, _, diag = canonicalize_lora(cand_genuine["to_q"][0], cand_genuine["to_q"][1], return_diag=True)
 
     summary = {
         "mode": "synthetic_smoke",
         "split_counts": split_counts,
         "sample_svd_min_rel_gap": round(diag.min_rel_gap, 5),
+        "calibrated_noisy_copy_meta": {"sigma_rel": round(cal_sig, 5), "target_dist": round(target_d, 6), "achieved_dist": round(cal_dist, 6)},
         "reports": reports,
     }
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -94,8 +101,13 @@ def main():
     if a.synthetic_smoke:
         res = run_synthetic_smoke(Path(a.out), seed=a.seed)
         print(json.dumps(res, indent=2))
-        assert res["reports"]["genuine_candidate"]["memorization_alarm"] is False
-        assert res["reports"]["memorized_noisy_copy"]["memorization_alarm"] is True
+        r = res["reports"]
+        assert r["zero_lora"]["explained_gain"] == 0.0 and r["zero_lora"]["collapse_alarm"] is True and r["zero_lora"]["memorization_alarm"] is False
+        assert r["train_mean"]["collapse_alarm"] is True
+        assert r["genuine_candidate"]["collapse_alarm"] is False and r["genuine_candidate"]["memorization_alarm"] is False
+        assert r["genuine_candidate"]["explained_gain"] > r["zero_lora"]["explained_gain"]
+        assert r["genuine_candidate"]["explained_gain"] > r["train_mean"]["explained_gain"]
+        assert r["memorized_noisy_copy"]["memorization_alarm"] is True and r["memorized_noisy_copy"]["collapse_alarm"] is False
         print("STAGE0_SMOKE_PASS")
         return
 

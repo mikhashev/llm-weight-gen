@@ -63,6 +63,54 @@ def noisy_copy_baseline(
     return out
 
 
+def calibrated_noisy_copy_baseline(
+    adapter: AdapterDict,
+    target_delta_w_dist: float,
+    rng: np.random.Generator,
+    n_iters: int = 22,
+) -> tuple[AdapterDict, float, float]:
+    """Calibrate sigma_rel by binary search so ||ΔW(noisy) - ΔW(adapter)||_F == target_delta_w_dist (CC #964, Zeng et al.).
+
+    Returns (noisy_adapter, calibrated_sigma_rel, achieved_dist).
+    """
+    if target_delta_w_dist <= 0.0:
+        return adapter, 0.0, 0.0
+    # Fix unit noise draws so distance is strictly monotonic in sigma_rel
+    noise_draws = {
+        mod: (
+            rng.standard_normal(B.shape).astype(np.float32),
+            rng.standard_normal(A.shape).astype(np.float32),
+            max(float(np.std(B)), 1e-8),
+            max(float(np.std(A)), 1e-8),
+        )
+        for mod, (B, A, _) in adapter.items()
+    }
+
+    def _build(sig: float) -> AdapterDict:
+        return {
+            mod: (
+                np.asarray(B, dtype=np.float32) + (sig * sb) * nb,
+                np.asarray(A, dtype=np.float32) + (sig * sa) * na,
+                scale,
+            )
+            for mod, (B, A, scale) in adapter.items()
+            for nb, na, sb, sa in (noise_draws[mod],)
+        }
+
+    lo, hi = 0.0, 0.1
+    while adapter_delta_w_frobenius_distance(_build(hi), adapter) < target_delta_w_dist and hi < 1e4:
+        hi *= 2.0
+    for _ in range(n_iters):
+        mid = 0.5 * (lo + hi)
+        if adapter_delta_w_frobenius_distance(_build(mid), adapter) < target_delta_w_dist:
+            lo = mid
+        else:
+            hi = mid
+    sig = 0.5 * (lo + hi)
+    cand = _build(sig)
+    return cand, float(sig), adapter_delta_w_frobenius_distance(cand, adapter)
+
+
 def mean_topk_adapters(
     adapters: list[AdapterDict],
     weights: list[float] | None = None,
