@@ -1,0 +1,102 @@
+"""Stage 0 anti-memorization baselines (Zeng et al. arXiv:2506.07998 & CC #958)."""
+from __future__ import annotations
+
+import numpy as np
+from .canonical_svd import (
+    adapter_delta_w_cosine,
+    adapter_delta_w_frobenius_distance,
+    canonicalize_lora,
+)
+from .io_safetensors import AdapterDict
+
+
+def nearest_neighbor_delta_w(
+    query: AdapterDict,
+    train_pool: dict[str, AdapterDict],
+) -> tuple[str, float, float]:
+    """Return (best_id, min_frob_dist, max_cos) in global ΔW = BA space without materializing matrices."""
+    best_id = ""
+    best_dist = float("inf")
+    best_cos = -1.0
+    for rid, ad in train_pool.items():
+        d = adapter_delta_w_frobenius_distance(query, ad)
+        if d < best_dist:
+            best_dist = d
+            best_id = rid
+            best_cos = adapter_delta_w_cosine(query, ad)
+    return best_id, best_dist, best_cos
+
+
+def nearest_neighbor_prompt(
+    query_emb: np.ndarray,
+    train_embs: dict[str, np.ndarray],
+    top_k: int = 1,
+) -> list[tuple[str, float]]:
+    """Return top_k (repo_id, cosine_sim) sorted descending by prompt/description embedding cosine."""
+    q = np.asarray(query_emb, dtype=np.float64)
+    qn = float(np.linalg.norm(q))
+    scored: list[tuple[str, float]] = []
+    for rid, emb in train_embs.items():
+        v = np.asarray(emb, dtype=np.float64)
+        vn = float(np.linalg.norm(v))
+        cos = float(np.dot(q, v) / (qn * vn)) if (qn > 1e-12 and vn > 1e-12) else 0.0
+        scored.append((rid, cos))
+    scored.sort(key=lambda x: x[1], reverse=True)
+    return scored[:top_k]
+
+
+def noisy_copy_baseline(
+    adapter: AdapterDict,
+    sigma_rel: float,
+    rng: np.random.Generator,
+) -> AdapterDict:
+    """Perturb a training LoRA with relative Gaussian noise (Zeng et al. killer baseline)."""
+    out: AdapterDict = {}
+    for mod, (B, A, scale) in adapter.items():
+        B_f = np.asarray(B, dtype=np.float32)
+        A_f = np.asarray(A, dtype=np.float32)
+        std_b = float(np.std(B_f)) if B_f.size else 0.0
+        std_a = float(np.std(A_f)) if A_f.size else 0.0
+        Bn = B_f + rng.normal(0.0, sigma_rel * max(std_b, 1e-8), size=B_f.shape).astype(np.float32)
+        An = A_f + rng.normal(0.0, sigma_rel * max(std_a, 1e-8), size=A_f.shape).astype(np.float32)
+        out[mod] = (Bn, An, scale)
+    return out
+
+
+def mean_topk_adapters(
+    adapters: list[AdapterDict],
+    weights: list[float] | None = None,
+    target_rank: int | None = None,
+) -> AdapterDict:
+    """Exact rank-r Frobenius-optimal average of sum_i w_i * ΔW_i via block-concat + thin-QR SVD."""
+    if not adapters:
+        raise ValueError("adapters must be non-empty")
+    ws = [1.0 / len(adapters)] * len(adapters) if weights is None else list(weights)
+    if len(ws) != len(adapters):
+        raise ValueError("weights length mismatch")
+
+    common_mods = sorted(set.intersection(*(set(a.keys()) for a in adapters)))
+    out: AdapterDict = {}
+    for mod in common_mods:
+        r0 = adapters[0][mod][0].shape[1]
+        r_out = r0 if target_rank is None else int(target_rank)
+        B_parts, A_parts = [], []
+        for ad, w in zip(adapters, ws):
+            B, A, sc = ad[mod]
+            eff = float(w) * float(sc)
+            if abs(eff) < 1e-15:
+                continue
+            sgn = 1.0 if eff >= 0.0 else -1.0
+            mag = np.sqrt(abs(eff))
+            B_parts.append((sgn * mag) * np.asarray(B, dtype=np.float64))
+            A_parts.append(mag * np.asarray(A, dtype=np.float64))
+        if not B_parts:
+            d_out, _ = adapters[0][mod][0].shape
+            _, d_in = adapters[0][mod][1].shape
+            out[mod] = (np.zeros((d_out, r_out), np.float32), np.zeros((r_out, d_in), np.float32), 1.0)
+            continue
+        B_cat = np.concatenate(B_parts, axis=1)
+        A_cat = np.concatenate(A_parts, axis=0)
+        B_can, A_can, _ = canonicalize_lora(B_cat, A_cat, alpha=None, target_rank=r_out)
+        out[mod] = (B_can, A_can, 1.0)
+    return out

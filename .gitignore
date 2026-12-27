@@ -10,6 +10,7 @@ venv/
 data/
 checkpoints/
 reconstructed/
+stages/s0_bench/smoke_out/
 *.safetensors
 *.bin
 *.pt

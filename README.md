@@ -29,15 +29,35 @@ See [docs/CONCEPT_NEURAL_TO_AUDIO.md](docs/CONCEPT_NEURAL_TO_AUDIO.md) for the e
 ```text
 llm-weight-gen/
 ├── docs/
-│   ├── CONCEPT_NEURAL_TO_AUDIO.md   # Full concept specification (Sections 1-16)
-│   ├── LITERATURE_SURVEY.md         # Verified 2023-2026 arXiv literature synthesis
-│   ├── HF_CORPUS_AUDIT.md           # Live HF LoRA ecosystem metadata audit (0 weights downloaded)
-│   └── hf_lora_audit.json           # Raw metadata audit snapshot
+│   ├── PREREG_WEIGHTGEN.md                          # Pre-freeze preregistration, Stage S0-S3 & stopping rules
+│   ├── CONCEPT_NEURAL_TO_AUDIO.md                   # Original concept spec (Sections 1-16)
+│   ├── LITERATURE_SURVEY.md                         # Concise 2023-2026 verified bibliography
+│   ├── HF_CORPUS_AUDIT.md                           # Live HF LoRA ecosystem metadata audit (0 downloads)
+│   ├── hf_lora_audit.json                           # Raw HF API metadata snapshot
+│   ├── reports/
+│   │   └── Генеративные модели весов нейросетей.md  # Full 30-page Russian literature review (CC)
+│   └── research_notes/                              # 4 detailed source-verified research notes (CC)
 ├── scripts/
-│   └── audit_hf_loras.py            # Reproducible metadata-only HF LoRA scanner
+│   └── audit_hf_loras.py                            # Reproducible metadata-only HF LoRA scanner
 ├── src/weightgen/
-│   ├── canonical_svd.py             # Gauge-invariant QR+SVD canonicalizer for LoRA (B, A)
-│   └── manifest.py                  # Artifact manifest, lineage dedup, and split-leak checks
+│   ├── canonical_svd.py                             # Gauge-invariant QR+SVD canonicalizer & trace ΔW metrics
+│   ├── io_safetensors.py                            # Unified PEFT & Diffusers/Kohya LoRA loader/saver
+│   ├── baselines.py                                 # ΔW-NN, prompt-NN, noisy copy, Frobenius-optimal top-k mean
+│   ├── ruler.py                                     # Retraining Ruler (R >= 3 oracles) anti-memorization audit
+│   └── manifest.py                                  # Artifact manifest & 6-way cross-split leak checks
+├── stages/
+│   ├── s0_bench/run_stage0_audit.py                 # Executable Stage 0 harness (--synthetic-smoke ready)
+│   ├── s1_sd15_styles/README.md                     # Stage 1: SD1.5/SDXL SFW styles (Model A vs Model B)
+│   ├── s2_t2l_audit/README.md                       # Stage 2: Zeng-style audit of SakanaAI/text-to-lora
+│   └── s3_qwen_lora/README.md                       # Stage 3: Clean SNI Qwen2.5-0.5B/1.5B + wild HF test
 └── tests/
-    └── test_canonical_svd.py        # Gauge invariance & reconstruction precision tests
+    ├── test_canonical_svd.py                        # Gauge invariance, trace ΔW, SVD gaps, leak checks
+    └── test_baselines_and_ruler.py                  # PEFT/Kohya IO, top-k mean optimality, Retraining Ruler
+```
+
+## Quick Verification (CPU, < 2s, Zero Downloads)
+```bash
+PYTHONPATH=src uv run --with numpy python tests/test_canonical_svd.py
+PYTHONPATH=src uv run --with numpy python tests/test_baselines_and_ruler.py
+uv run --with numpy python stages/s0_bench/run_stage0_audit.py --synthetic-smoke
 ```
