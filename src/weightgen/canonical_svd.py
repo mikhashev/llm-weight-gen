@@ -1,7 +1,15 @@
-"""Gauge-invariant thin-QR + SVD canonicalization and trace-exact ΔW metrics for LoRA (B, A)."""
+"""Thin-QR + SVD canonicalization and trace-exact ΔW metrics for LoRA (B, A).
+
+Gauge invariance properties:
+- Exact on ΔW = scale * B @ A (up to float32 rounding ~1e-7) for any invertible R in GL(r).
+- Unique in factor space (B_can, A_can) whenever all active singular values are simple (distinct).
+- When singular values are repeated or nearly equal within a block (diag.is_degenerate == True,
+  diag.degenerate_blocks non-empty), the singular subspace retains an intrinsic O(m) orthogonal
+  rotation freedom; downstream codecs should therefore evaluate/train in ΔW or functional space.
+"""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import numpy as np
 
 
@@ -10,6 +18,8 @@ class CanonicalDiagnostics:
     effective_rank: int
     min_rel_gap: float
     rel_gaps: list[float]
+    degenerate_blocks: list[tuple[int, int]] = field(default_factory=list)
+    is_degenerate: bool = False
 
 
 def canonicalize_lora(
@@ -18,9 +28,14 @@ def canonicalize_lora(
     alpha: float | None = None,
     target_rank: int | None = None,
     eps: float = 1e-12,
+    degen_tol: float = 1e-5,
     return_diag: bool = False,
 ):
-    """Return gauge-invariant (B_can, A_can, S[, diag]) with B_can @ A_can == (alpha/r) * B @ A."""
+    """Return canonical (B_can, A_can, S[, diag]) with B_can @ A_can == (alpha/r) * B @ A.
+
+    Factor uniqueness holds when singular values are simple; repeated/near-repeated singular
+    values are reported via diag.degenerate_blocks and diag.is_degenerate.
+    """
     B64 = np.asarray(B, dtype=np.float64)
     A64 = np.asarray(A, dtype=np.float64)
     if B64.ndim != 2 or A64.ndim != 2:
@@ -65,6 +80,19 @@ def canonicalize_lora(
         rel_gaps.append(float((S[j] - S[j + 1]) / max(S[j], eps)))
     min_rel_gap = min(rel_gaps) if rel_gaps else float("inf")
 
+    # Identify contiguous degenerate/near-degenerate blocks where O(m) rotational freedom remains
+    degenerate_blocks: list[tuple[int, int]] = []
+    j = 0
+    while j < eff_rank - 1:
+        if rel_gaps[j] < degen_tol:
+            start = j
+            while j < eff_rank - 1 and rel_gaps[j] < degen_tol:
+                j += 1
+            degenerate_blocks.append((start, j + 1))
+        else:
+            j += 1
+    is_degenerate = len(degenerate_blocks) > 0
+
     sqrt_s = np.sqrt(np.maximum(S, 0.0))
     B_can = np.zeros((d_out, r_out), dtype=np.float32)
     A_can = np.zeros((r_out, d_in), dtype=np.float32)
@@ -75,7 +103,7 @@ def canonicalize_lora(
     S_out[:k] = S.astype(np.float32)
 
     if return_diag:
-        return B_can, A_can, S_out, CanonicalDiagnostics(eff_rank, min_rel_gap, rel_gaps)
+        return B_can, A_can, S_out, CanonicalDiagnostics(eff_rank, min_rel_gap, rel_gaps, degenerate_blocks, is_degenerate)
     return B_can, A_can, S_out
 
 

@@ -1,3 +1,6 @@
+import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 import numpy as np
@@ -7,9 +10,16 @@ from weightgen.baselines import (
     nearest_neighbor_delta_w,
     nearest_neighbor_prompt,
     noisy_copy_baseline,
+    prompt_retrieval_baseline,
 )
 from weightgen.canonical_svd import adapter_delta_w_frobenius_distance
-from weightgen.io_safetensors import load_lora_from_tensors, load_lora_npz, save_lora_npz
+from weightgen.io_safetensors import (
+    load_lora_from_tensors,
+    load_lora_npz,
+    save_lora_npz,
+    validate_peft_config,
+)
+from weightgen.manifest import AdapterRecord, write_manifest_jsonl
 from weightgen.ruler import evaluate_retraining_ruler, evaluate_ruler_suite, zero_like_adapter
 
 
@@ -27,8 +37,116 @@ def test_io_peft_and_kohya_loaders():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "ad.npz"
         save_lora_npz(peft_ad, p)
-        reloaded = load_lora_npz(p)
+        reloaded, rep = load_lora_npz(p, strict=True, return_report=True)
         assert adapter_delta_w_frobenius_distance(peft_ad, reloaded) < 1e-6
+        assert rep.loaded_modules == ["layer0.q"] and rep.skipped_keys == []
+
+    # Strict mode rejects empty, incomplete A/B pairs, and unsupported keys (Review P1)
+    for bad_tensors, expected in [
+        ({}, "empty adapter"),
+        ({"unrelated.weight": B}, "unsupported tensor keys"),
+        ({"layer0.q.lora_A.weight": A}, "incomplete LoRA A/B pairs"),
+        ({"layer0.q.lora_B.weight": B, "layer0.q.lora_A.weight": A, "layer0.q.lora_magnitude_vector": np.ones(32)}, "unsupported tensor keys"),
+    ]:
+        try:
+            load_lora_from_tensors(bad_tensors, strict=True)
+            raise AssertionError(f"Expected strict ValueError for {expected}")
+        except ValueError as e:
+            assert expected in str(e), str(e)
+
+    # PEFT config validation accepts standard LoRA and rejects rslora / dora / alpha_pattern / bias (Review P1)
+    assert validate_peft_config({"peft_type": "LORA", "r": 8, "lora_alpha": 16, "bias": "none"}) == 16.0
+    for bad_cfg, expected in [
+        ({"peft_type": "LORA", "use_rslora": True}, "use_rslora"),
+        ({"peft_type": "LORA", "use_dora": True}, "use_dora"),
+        ({"peft_type": "LORA", "alpha_pattern": {"q_proj": 32}}, "alpha_pattern"),
+        ({"peft_type": "LORA", "bias": "all"}, "bias"),
+        ({"peft_type": "LORA", "modules_to_save": ["lm_head"]}, "modules_to_save"),
+        ({"peft_type": "IA3"}, "Unsupported PEFT adapter type"),
+    ]:
+        try:
+            validate_peft_config(bad_cfg)
+            raise AssertionError(f"Expected config ValueError for {expected}")
+        except ValueError as e:
+            assert expected in str(e), str(e)
+
+
+def test_prompt_retrieval_and_real_data_stage0_cli():
+    """Verify deployable scaled prompt retrieval and end-to-end real-data Stage 0 CLI (Review P1 & 3.4)."""
+    rng = np.random.default_rng(123)
+    def proto():
+        return {"to_q": (rng.standard_normal((32, 4)).astype(np.float32) * 0.05, rng.standard_normal((4, 32)).astype(np.float32) * 0.05)}
+    def sample(p, s):
+        return {"to_q": (
+            (p["to_q"][0] + rng.normal(0, s, p["to_q"][0].shape)).astype(np.float32),
+            (p["to_q"][1] + rng.normal(0, s, p["to_q"][1].shape)).astype(np.float32),
+            1.0,
+        )}
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        ad_dir = root / "adapters"
+        out_dir = root / "out"
+        records: list[AdapterRecord] = []
+        embs: dict[str, list[float]] = {}
+        train_ids: list[str] = []
+        train_pool = {}
+        for i in range(4):
+            rid = f"self/tr_{i}"
+            ad = sample(proto(), 0.001)
+            train_pool[rid] = ad
+            rel = f"tr_{i}.npz"
+            save_lora_npz(ad, ad_dir / rel)
+            records.append(AdapterRecord(rid, "v1", "base", "mit", "", f"fam_tr_{i}", 4, 4.0, ["to_q"], f"sha_tr_{i}", [], f"lin_tr_{i}", local_path=rel))
+            embs[rid] = rng.standard_normal(8).tolist()
+            train_ids.append(rid)
+
+        held = proto()
+        test_ids: list[str] = []
+        for j in range(3):
+            rid = f"self/te_{j}"
+            ad = sample(held, 0.005)
+            rel = f"te_{j}.npz"
+            save_lora_npz(ad, ad_dir / rel)
+            records.append(AdapterRecord(rid, "v1", "base", "mit", "", "held_fam", 4, 4.0, ["to_q"], f"sha_te_{j}", [], "lin_held", local_path=rel))
+            test_ids.append(rid)
+        embs["held_fam"] = rng.standard_normal(8).tolist()
+
+        # Unit check deployable scaled prompt retrieval
+        p_ad, p_nn = prompt_retrieval_baseline(
+            np.asarray(embs["held_fam"]), {k: np.asarray(embs[k]) for k in train_ids}, train_pool, top_k=1, scale=0.5
+        )
+        assert p_ad["to_q"][2] == 0.5 and p_nn[0][0] in train_pool
+
+        manifest_p = root / "manifest.jsonl"
+        splits_p = root / "splits.json"
+        embs_p = root / "embs.json"
+        write_manifest_jsonl(records, manifest_p)
+        splits_p.write_text(json.dumps({"train": train_ids, "test": test_ids}), encoding="utf-8")
+        embs_p.write_text(json.dumps(embs), encoding="utf-8")
+
+        script = Path(__file__).resolve().parents[1] / "stages" / "s0_bench" / "run_stage0_audit.py"
+        proc = subprocess.run(
+            [
+                sys.executable, str(script),
+                "--adapters-dir", str(ad_dir),
+                "--manifest", str(manifest_p),
+                "--splits", str(splits_p),
+                "--prompt-embeddings", str(embs_p),
+                "--retrieval-scale", "0.75",
+                "--out", str(out_dir),
+            ],
+            capture_output=True, text=True, check=True,
+        )
+        assert "STAGE0_REAL_AUDIT_PASS" in proc.stdout, proc.stdout
+        summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
+        assert summary["mode"] == "real_data"
+        assert all(v == "passed" for v in summary["leak_audit"].values()), summary["leak_audit"]
+        task = summary["tasks"]["held_fam"]
+        assert task["status"] == "passed"
+        assert task["reports"]["prompt_nn_retrieval"]["baseline_role"] == "deployable_baseline"
+        assert task["reports"]["calibrated_noisy_copy"]["baseline_role"] == "oracle_diagnostic"
+        assert len(summary["load_reports"]) == 7
 
 
 def test_mean_topk_exact_frobenius_average():
@@ -133,6 +251,7 @@ def test_cc_964_zero_lora_and_large_train_norm_stress():
 
 if __name__ == "__main__":
     test_io_peft_and_kohya_loaders()
+    test_prompt_retrieval_and_real_data_stage0_cli()
     test_mean_topk_exact_frobenius_average()
     test_ruler_distinguishes_memorization_from_generalization()
     test_cc_964_zero_lora_and_large_train_norm_stress()

@@ -10,6 +10,38 @@ from .canonical_svd import (
 from .io_safetensors import AdapterDict
 
 
+def scale_adapter(adapter: AdapterDict, factor: float) -> AdapterDict:
+    """Return a copy of adapter with ΔW scaled by factor (for validation-tuned retrieval strength)."""
+    f = float(factor)
+    return {mod: (B, A, float(scale) * f) for mod, (B, A, scale) in adapter.items()}
+
+
+def prompt_retrieval_baseline(
+    query_emb: np.ndarray,
+    train_embs: dict[str, np.ndarray],
+    train_pool: dict[str, AdapterDict],
+    top_k: int = 1,
+    scale: float = 1.0,
+    target_rank: int | None = None,
+) -> tuple[AdapterDict, list[tuple[str, float]]]:
+    """Deployable prompt-retrieval baseline (uses ONLY query description + training pool, zero oracle access).
+
+    Retrieves top_k training adapters by prompt embedding cosine, averages them (for top_k > 1),
+    and scales the resulting ΔW by validation-tuned `scale`.
+    """
+    neighbors = nearest_neighbor_prompt(query_emb, train_embs, top_k=top_k)
+    if not neighbors:
+        raise ValueError("train_embs must be non-empty for prompt_retrieval_baseline")
+    if len(neighbors) == 1:
+        ad = scale_adapter(train_pool[neighbors[0][0]], scale)
+    else:
+        ad = scale_adapter(
+            mean_topk_adapters([train_pool[rid] for rid, _ in neighbors], target_rank=target_rank),
+            scale,
+        )
+    return ad, neighbors
+
+
 def nearest_neighbor_delta_w(
     query: AdapterDict,
     train_pool: dict[str, AdapterDict],

@@ -47,6 +47,33 @@ def test_singular_value_degeneracy_logging():
     assert diag.effective_rank == 4
     assert len(diag.rel_gaps) == 3
     assert diag.min_rel_gap < 1e-6 and diag.rel_gaps[0] < 1e-6 and diag.rel_gaps[1] > 0.5
+    assert diag.is_degenerate is True and diag.degenerate_blocks == [(0, 2)]
+
+
+def test_degenerate_svd_identity_rotation_regression():
+    """Regression test from external review (Section 3.1): identical ΔW = I_r under orthogonal factor
+    rotation preserves ΔW exactly (<1e-6) while flagging the degenerate O(r) subspace block.
+    """
+    r = 4
+    B1 = np.eye(16, r, dtype=np.float64)
+    A1 = np.eye(r, 12, dtype=np.float64)
+    theta = 0.7
+    Q = np.eye(r, dtype=np.float64)
+    Q[0, 0] = np.cos(theta)
+    Q[0, 1] = -np.sin(theta)
+    Q[1, 0] = np.sin(theta)
+    Q[1, 1] = np.cos(theta)
+    B2 = B1 @ Q
+    A2 = Q.T @ A1
+
+    Bc1, Ac1, S1, d1 = canonicalize_lora(B1, A1, return_diag=True)
+    Bc2, Ac2, S2, d2 = canonicalize_lora(B2, A2, return_diag=True)
+
+    delta_diff = float(np.linalg.norm((Bc1 @ Ac1) - (Bc2 @ Ac2)))
+    assert delta_diff < 1e-6, f"ΔW must remain invariant even in degenerate SVD: {delta_diff}"
+    assert np.max(np.abs(S1 - S2)) < 1e-6
+    assert d1.is_degenerate is True and d1.degenerate_blocks == [(0, r)]
+    assert d2.is_degenerate is True and d2.degenerate_blocks == [(0, r)]
 
 
 def test_adapter_global_delta_w_metrics():
@@ -134,12 +161,34 @@ def test_split_disjointness_catches_all_leaks():
     # Self-trained LoRAs leave author="" and separate via lineage_group + task_family without false positive (CC #960)
     self_tr = AdapterRecord("self/style1_r0", "local", "sd15", "mit", "", "watercolor", 16, 16.0, ["to_q"], "sha_s1", ["style1"], lineage_group="style1")
     self_te = AdapterRecord("self/style2_r0", "local", "sd15", "mit", "", "woodcut", 16, 16.0, ["to_q"], "sha_s2", ["style2"], lineage_group="style2")
-    assert verify_split_disjointness([self_tr, self_te], {"train": ["self/style1_r0"], "test": ["self/style2_r0"]}) == {"train": 1, "test": 1}
+    counts, audit = verify_split_disjointness([self_tr, self_te], {"train": ["self/style1_r0"], "test": ["self/style2_r0"]}, return_audit=True)
+    assert counts == {"train": 1, "test": 1}
+    assert audit["unique_manifest_ids"] == "passed" and audit["delta_w_near_dup"] == "skipped"
+
+    # Hard gate: duplicate manifest ID, duplicate split item, and missing required ΔW check must fail
+    try:
+        verify_split_disjointness([r1, r1], {"train": ["org1/a"]})
+        raise AssertionError("Expected duplicate manifest repo_id failure")
+    except AssertionError as e:
+        assert "Duplicate repo_id in manifest" in str(e)
+
+    try:
+        verify_split_disjointness([r1, r2], {"train": ["org1/a", "org1/a"], "test": ["org2/b"]})
+        raise AssertionError("Expected duplicate split item failure")
+    except AssertionError as e:
+        assert "Duplicate repo_id within split" in str(e)
+
+    try:
+        verify_split_disjointness([r1, r2], {"train": ["org1/a"], "test": ["org2/b"]}, require_delta_w_check=True)
+        raise AssertionError("Expected required ΔW check failure")
+    except AssertionError as e:
+        assert "Required ΔW near-duplicate check" in str(e)
 
 
 if __name__ == "__main__":
     test_canonical_svd_reconstruction_and_gauge_invariance()
     test_singular_value_degeneracy_logging()
+    test_degenerate_svd_identity_rotation_regression()
     test_trace_delta_w_metrics_match_materialized()
     test_adapter_global_delta_w_metrics()
     test_rank_padding_and_zero_adapter()
