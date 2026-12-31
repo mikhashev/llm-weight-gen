@@ -69,3 +69,7 @@ uv run --with numpy python stages/s0_bench/run_stage0_audit.py \
   --adapters-dir <dir> --manifest <manifest.jsonl> --splits <splits.json> \
   --prompt-embeddings <embs.json> --out <out_dir>
 ```
+
+## License
+
+GNU Affero General Public License v3.0 only (`AGPL-3.0-only`), see [LICENSE](LICENSE).
